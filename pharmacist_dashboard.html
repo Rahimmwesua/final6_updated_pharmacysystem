@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacist Dashboard | Pharmacy System</title>
+    <!-- CSS Dependencies -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+
+        :root {
+            --primary-gradient: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+            --sidebar-width: 280px;
+        }
+
+        body { 
+            background-color: #f4f7f6; 
+            min-height: 100vh; 
+            font-family: 'Inter', sans-serif; 
+            margin: 0;
+            color: #333;
+            overflow-x: hidden;
+        }
+        
+        /* SIDEBAR STYLES */
+        .sidebar { 
+            width: var(--sidebar-width); 
+            height: 100vh; 
+            position: fixed; 
+            left: 0;
+            top: 0;
+            background: #ffffff; 
+            border-right: 1px solid #e3e6f0; 
+            padding: 25px; 
+            z-index: 1050; 
+            display: flex;
+            flex-direction: column;
+        }
+
+        .main-content { 
+            margin-left: var(--sidebar-width); 
+            width: calc(100% - var(--sidebar-width)); 
+            padding: 40px; 
+            min-height: 100vh;
+        }
+        
+        /* NAVIGATION */
+        .nav-link { 
+            color: #5a5c69; 
+            padding: 14px 18px; 
+            border-radius: 14px; 
+            display: flex; 
+            align-items: center; 
+            margin-bottom: 8px; 
+            transition: all 0.3s ease; 
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .nav-link:hover { background: #f8f9fc; color: #0d6efd; transform: translateX(5px); }
+        .nav-link.active { background: #e7f0ff !important; color: #0d6efd !important; font-weight: 600; }
+        
+        .menu-section small { 
+            letter-spacing: 1.2px; 
+            font-size: 0.75rem; 
+            display: block; 
+            margin: 25px 0 12px 15px; 
+            color: #b7b9cc; 
+            font-weight: 800; 
+            text-transform: uppercase;
+        }
+
+        /* CARDS */
+        .stat-card { 
+            background: white; border: none; border-radius: 22px; padding: 28px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.02); border-bottom: 5px solid #0d6efd;
+            transition: all 0.3s ease; height: 100%;
+        }
+        .stat-card:hover { transform: translateY(-8px); }
+        
+        .stat-icon { 
+            width: 50px; height: 50px; border-radius: 14px; 
+            display: flex; align-items: center; justify-content: center; 
+            font-size: 1.4rem; margin-bottom: 20px; 
+        }
+
+        .welcome-box { 
+            background: var(--primary-gradient); 
+            border-radius: 28px; padding: 45px; color: white; margin-bottom: 40px;
+            box-shadow: 0 15px 30px rgba(13, 110, 253, 0.2);
+            position: relative; overflow: hidden;
+        }
+
+        .action-card { 
+            background: white; border: 1px solid #e3e6f0; border-radius: 24px; padding: 35px; 
+            text-align: center; transition: all 0.3s; cursor: pointer; text-decoration: none; color: inherit; 
+            display: block; height: 100%;
+        }
+        .action-card:hover { border-color: #0d6efd; background: #f0f6ff; transform: scale(1.03); }
+        .action-icon { font-size: 3rem; margin-bottom: 20px; color: #0d6efd; }
+
+        /* AI INTERFACE */
+        .chat-container {
+            height: 500px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            padding: 25px;
+        }
+        .bubble {
+            max-width: 80%;
+            padding: 14px 20px;
+            border-radius: 20px;
+            font-size: 0.98rem;
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+        .sent .bubble { background: #0d6efd; color: white; border-bottom-right-radius: 5px; }
+        .received .bubble { background: white; color: #333; border: 1px solid #e3e6f0; border-bottom-left-radius: 5px; }
+
+        .chat-history-sidebar {
+            border-right: 1px solid #e3e6f0;
+            max-height: 680px;
+            overflow-y: auto;
+        }
+        .history-item { padding: 15px; border-bottom: 1px solid #f0f2f5; cursor: pointer; }
+        .history-item:hover { background: #f8f9fc; }
+
+        /* ANIMATIONS */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .tab-pane { animation: fadeIn 0.4s ease-out; }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar shadow-sm">
+        <div class="mb-5 px-2">
+            <h4 class="fw-bold text-primary mb-0"><i class="bi bi-capsule-pill me-2"></i>Pharmacy</h4>
+            <small class="text-muted fw-bold">Pharmacist Dashboard</small>
+        </div>
+        
+        <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+            <button class="nav-link active" id="nav-overview-tab" data-bs-toggle="pill" data-bs-target="#nav-overview" type="button" role="tab">
+                <i class="bi bi-grid-1x2-fill me-3"></i> Overview Dashboard
+            </button>
+
+            <button class="nav-link" id="nav-ai-tab" data-bs-toggle="pill" data-bs-target="#nav-ai" type="button" role="tab">
+                <i class="bi bi-robot me-3"></i> AI Clinical Assistant
+            </button>
+
+            <a href="{{ url_for('sell') }}" class="nav-link">
+                <i class="bi bi-pc-display-horizontal me-3"></i> POS Terminal
+            </a>
+            
+            <div class="menu-section">
+                <small>Stock Control</small>
+                <a href="{{ url_for('manage_stock') }}" class="nav-link">
+                    <i class="bi bi-archive me-3"></i> Inventory List
+                </a>
+                <a href="{{ url_for('add_stock') }}" class="nav-link">
+                    <i class="bi bi-plus-circle-dotted me-3"></i> Procurement
+                </a>
+                <a href="{{ url_for('expiry') }}" class="nav-link">
+                    <i class="bi bi-calendar2-range me-3"></i> Expiry Control
+                </a>
+            </div>
+
+            <div class="mt-auto pt-4 pb-4">
+                <hr>
+                <a href="{{ url_for('logout') }}" class="nav-link text-danger">
+                    <i class="bi bi-power me-3"></i> Sign Out
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="main-content">
+        
+        <!-- Alerts -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show rounded-4 border-0 shadow-sm mb-4" role="alert">
+                <i class="bi bi-info-circle me-2"></i> {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <!-- Tab Content Engine -->
+        <div class="tab-content" id="v-pills-tabContent">
+            
+            <!-- SECTION 1: OVERVIEW -->
+            <div class="tab-pane fade show active" id="nav-overview" role="tabpanel" aria-labelledby="nav-overview-tab">
+                <div class="welcome-box d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 class="fw-bold mb-1">Welcome back, {{ name }}!</h1>
+                        <p class="mb-0 opacity-75">You have {{ low_stock_count }} items requiring immediate attention.</p>
+                    </div>
+                    <div class="text-end bg-white bg-opacity-25 p-3 rounded-4">
+                        <small class="d-block opacity-75 fw-bold">System Date</small>
+                        <span class="fw-bold fs-5">{{ current_time.strftime("%A, %B %d") }}</span>
+                    </div>
+                </div>
+
+                <div class="row g-4 mb-5">
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-box-seam"></i></div>
+                            <span class="text-muted small fw-bold text-uppercase">Inventory</span>
+                            <h2 class="fw-bold mb-0 mt-1">{{ counters[1] }}</h2>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card" style="border-bottom-color: #fd7e14;">
+                            <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-graph-down-arrow"></i></div>
+                            <span class="text-muted small fw-bold text-uppercase">Low Stock</span>
+                            <h2 class="fw-bold mb-0 mt-1">{{ low_stock_count }}</h2>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card" style="border-bottom-color: #dc3545;">
+                            <div class="stat-icon bg-danger-subtle text-danger"><i class="bi bi-calendar-x"></i></div>
+                            <span class="text-muted small fw-bold text-uppercase">Expiries</span>
+                            <h2 class="fw-bold mb-0 mt-1">{{ counters[3] }}</h2>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card" style="border-bottom-color: #198754;">
+                            <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-currency-dollar"></i></div>
+                            <span class="text-muted small fw-bold text-uppercase">Revenue</span>
+                            <h2 class="fw-bold mb-0 mt-1">{{ counters[0] }}</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <h5 class="fw-bold text-dark mb-4">Core Operations</h5>
+                <div class="row g-4 mb-5">
+                    <div class="col-md-4">
+                        <a href="{{ url_for('add_stock') }}" class="action-card">
+                            <i class="bi bi-plus-circle action-icon"></i>
+                            <h5 class="fw-bold">Procure New Stock</h5>
+                            <p class="text-muted small">Register medication batches</p>
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{{ url_for('manage_stock') }}" class="action-card">
+                            <i class="bi bi-pencil-square action-icon" style="color: #6610f2;"></i>
+                            <h5 class="fw-bold">Inventory Audit</h5>
+                            <p class="text-muted small">Update medicine pricing/stock</p>
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{{ url_for('expiry') }}" class="action-card">
+                            <i class="bi bi-shield-lock action-icon" style="color: #dc3545;"></i>
+                            <h5 class="fw-bold">Safety Compliance</h5>
+                            <p class="text-muted small">Expiry reports and alerts</p>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 2: AI ASSISTANT -->
+            <div class="tab-pane fade" id="nav-ai" role="tabpanel" aria-labelledby="nav-ai-tab">
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="row g-0">
+                        <!-- AI History -->
+                        <div class="col-md-3 bg-light chat-history-sidebar d-none d-md-block border-end">
+                            <div class="p-3 bg-white border-bottom">
+                                <h6 class="fw-bold mb-0">Consultation History</h6>
+                            </div>
+                            <div id="historyList">
+                                {% if ai_history %}
+                                    {% for item in ai_history %}
+                                    <div class="history-item">
+                                        <small class="text-primary fw-bold d-block">{{ item.timestamp }}</small>
+                                        <span class="text-muted small text-truncate d-block">{{ item.query }}</span>
+                                    </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="p-4 text-center text-muted small">No history yet</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- AI Chat Interface -->
+                        <div class="col-md-9 d-flex flex-column bg-white" style="height: 680px;">
+                            <!-- Header -->
+                            <div class="p-3 border-bottom d-flex align-items-center justify-content-between bg-white sticky-top">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-primary bg-opacity-10 p-2 rounded-circle me-3">
+                                        <i class="bi bi-robot text-primary fs-5"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="fw-bold mb-0">Clinical Intelligence v2.0</h6>
+                                        <small class="text-success small">Pharmacological Engine Online</small>
+                                    </div>
+                                </div>
+                                <button class="btn btn-sm btn-outline-secondary rounded-pill" onclick="window.location.reload();">Clear Session</button>
+                            </div>
+
+                            <!-- Chat Messages -->
+                            <div class="chat-container flex-grow-1" id="chatWindow">
+                                {% if ai_history %}
+                                    {% for item in ai_history|reverse %}
+                                    <div class="text-end mb-3 sent">
+                                        <div class="bubble shadow-sm">{{ item.query }}</div>
+                                        <div class="text-muted small" style="font-size: 0.7rem;">{{ item.timestamp }}</div>
+                                    </div>
+                                    <div class="mb-3 received">
+                                        <div class="bubble shadow-sm">
+                                            <div class="fw-bold text-primary mb-1"><i class="bi bi-stars me-2"></i>Clinical Analysis</div>
+                                            {{ item.response | safe }}
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="text-center mt-5 p-5">
+                                        <div class="bg-light rounded-circle d-inline-flex p-4 mb-3">
+                                            <i class="bi bi-chat-heart text-muted fs-1"></i>
+                                        </div>
+                                        <h5 class="fw-bold">How can I assist your clinical decision?</h5>
+                                        <p class="text-muted mx-auto" style="max-width: 400px;">Ask about drug-drug interactions, dosage adjustments, or therapeutic alternatives.</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Input Bar -->
+                            <div class="chat-input-box p-3 border-top">
+                                <form action="{{ url_for('pharmacist_dashboard') }}" method="POST" id="aiForm">
+                                    <div class="input-group shadow-sm rounded-pill overflow-hidden border">
+                                        <input type="text" name="ai_query" id="aiInput" class="form-control border-0 p-3 px-4" placeholder="Type clinical query..." required>
+                                        <button class="btn btn-primary px-4" type="submit">
+                                            <i class="bi bi-send-fill"></i>
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div> <!-- End AI Tab -->
+
+        </div> <!-- End tab-content -->
+    </div>
+
+    <!-- JS DEPENDENCIES -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Ensure Chat scrolls to bottom on load
+        document.addEventListener('DOMContentLoaded', function() {
+            const chatWindow = document.getElementById('chatWindow');
+            if (chatWindow) {
+                chatWindow.scrollTop = chatWindow.scrollHeight;
+            }
+        });
+
+        // Optional: Manual Tab Triggering (in case of conflict)
+        const triggerTabList = [].slice.call(document.querySelectorAll('.nav-link[data-bs-toggle="pill"]'))
+        triggerTabList.forEach(function (triggerEl) {
+            triggerEl.addEventListener('click', function (event) {
+                event.preventDefault()
+                const tab = new bootstrap.Tab(triggerEl)
+                tab.show()
+            })
+        });
+    </script>
+</body>
+</html>

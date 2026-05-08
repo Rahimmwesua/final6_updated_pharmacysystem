@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cashier Dashboard | Pharmacy System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body { 
+            background-color: #f4f7f6; 
+            display: flex; 
+            min-height: 100vh; 
+            font-family: 'Inter', sans-serif; 
+            margin: 0;
+            overflow-x: hidden; 
+        }
+
+        /* SIDEBAR STYLES */
+        .sidebar { 
+            width: 260px; 
+            height: 100vh; 
+            position: fixed; 
+            left: 0;
+            top: 0;
+            background: #ffffff; 
+            border-right: 1px solid #e3e6f0; 
+            padding: 25px; 
+            z-index: 1000; 
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto; 
+        }
+
+        .main-content { 
+            margin-left: 260px; 
+            width: calc(100% - 260px); 
+            padding: 40px; 
+            min-height: 100vh;
+        }
+        
+        .nav-link { color: #5a5c69; padding: 12px 15px; border-radius: 12px; text-decoration: none; display: flex; align-items: center; margin-bottom: 8px; transition: 0.3s; }
+        .nav-link:hover { background: #f8f9fc; color: #198754; }
+        .nav-link.active { background: #e8f5e9; color: #198754; font-weight: 600; }
+        
+        .menu-section small { letter-spacing: 1px; font-size: 0.7rem; display: block; margin: 20px 0 10px 15px; color: #b7b9cc; font-weight: 800; text-transform: uppercase; }
+
+        /* CARDS */
+        .stat-card { 
+            background: white; border: none; border-radius: 20px; padding: 25px; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03); border-bottom: 4px solid #198754;
+            transition: transform 0.3s;
+        }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-icon { width: 45px; height: 45px; background: #e8f5e9; color: #198754; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; margin-bottom: 15px; }
+
+        .welcome-box { 
+            background: linear-gradient(135deg, #198754 0%, #146c43 100%); 
+            border-radius: 24px; padding: 40px; color: white; margin-bottom: 35px;
+            box-shadow: 0 10px 20px rgba(25, 135, 84, 0.15);
+        }
+
+        .btn-sale { background: white; color: #198754 !important; border: none; font-weight: 700; padding: 12px 30px; border-radius: 50px; transition: 0.3s; text-decoration: none; }
+        .btn-sale:hover { background: #f8f9fa; transform: scale(1.05); }
+
+        .table-card { border-radius: 20px; overflow: hidden; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+        
+        /* WHATSAPP BRANDING */
+        .btn-whatsapp { color: #25D366; border-color: #25D366; }
+        .btn-whatsapp:hover { background-color: #25D366; color: white; border-color: #25D366; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar shadow-sm">
+        <div class="mb-5 px-2 text-center">
+            <h4 class="fw-bold text-success mb-0">💊 Pharmacy</h4>
+            <small class="text-muted fw-bold">CASHIER PANEL</small>
+        </div>
+        
+        <a href="{{ url_for('cashier_dashboard') }}" class="nav-link active">
+            <i class="bi bi-speedometer2 me-3"></i> Dashboard
+        </a>
+        <a href="{{ url_for('sell') }}" class="nav-link">
+            <i class="bi bi-cart-plus me-3"></i> POS Terminal
+        </a>
+        <a href="{{ url_for('inventory_view') }}" class="nav-link">
+            <i class="bi bi-search me-3"></i> Check Stock
+        </a>
+        <a href="{{ url_for('recent_sales') }}" class="nav-link">
+            <i class="bi bi-receipt me-3"></i> Recent Invoices
+        </a>
+
+        <div class="menu-section">
+            <small>Communication</small>
+            <a href="/messages" class="nav-link">
+                <i class="bi bi-chat-dots me-3"></i> Staff Chat
+            </a>
+        </div>
+
+        <div class="mt-auto pt-4">
+            <hr>
+            <a href="{{ url_for('logout') }}" class="nav-link text-danger">
+                <i class="bi bi-box-arrow-left me-3"></i> Logout
+            </a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show rounded-4 mb-4 border-0 shadow-sm" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+        
+        <div class="welcome-box d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="fw-bold mb-1">Welcome back, {{ name if name else 'Cashier' }}!</h1>
+                <p class="mb-0 opacity-75">Track your daily performance and process new transactions.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('export_sales') }}" class="btn btn-light text-success fw-bold shadow-sm rounded-pill px-4 border-0">
+                    <i class="bi bi-file-earmark-excel me-2"></i> EXCEL REPORT
+                </a>
+                <a href="{{ url_for('sell') }}" class="btn btn-sale shadow-sm">
+                    <i class="bi bi-plus-lg me-2"></i> NEW SALE
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="bi bi-cash-stack"></i></div>
+                    <span class="text-muted small fw-bold text-uppercase">My Sales Today</span>
+                    <h2 class="fw-bold mb-0 mt-1 text-dark">{{ "{:,.0f}".format(counters[0]|float) if counters else '0' }} <small class="fs-6 text-muted">TSH</small></h2>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card" style="border-bottom-color: #0d6efd;">
+                    <div class="stat-icon" style="background: #e7f0ff; color: #0d6efd;"><i class="bi bi-bag-check"></i></div>
+                    <span class="text-muted small fw-bold text-uppercase">Items In Stock</span>
+                    <h2 class="fw-bold mb-0 mt-1 text-dark">{{ counters[1] if counters else '0' }} <small class="fs-6 text-muted">Total</small></h2>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card" style="border-bottom-color: #ffc107;">
+                    <div class="stat-icon" style="background: #fff9e6; color: #ffc107;"><i class="bi bi-clock-history"></i></div>
+                    <span class="text-muted small fw-bold text-uppercase">Recent Shift</span>
+                    <h2 class="fw-bold mb-0 mt-1 text-dark">Active</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="card table-card mb-5">
+            <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0 text-dark">Recent Transactions</h5>
+                <a href="{{ url_for('recent_sales') }}" class="btn btn-sm btn-light text-success fw-bold rounded-pill">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="ps-4">ID</th>
+                                <th>Medicine</th>
+                                <th class="text-center">Qty</th>
+                                <th class="text-end">Total Price</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if recent_sales %}
+                                {% for sale in recent_sales %}
+                                <tr>
+                                    <td class="ps-4 text-muted small">#{{ sale.id }}</td>
+                                    <td class="fw-bold">{{ sale.med_name }}</td>
+                                    <td class="text-center">{{ sale.quantity }}</td>
+                                    <td class="text-end fw-bold text-success">{{ "{:,.0f}".format(sale.total_price|float) }} TSH</td>
+                                    <td class="text-center">
+                                        <div class="btn-group shadow-sm">
+                                            <a href="{{ url_for('view_invoice', id=sale.id) }}" class="btn btn-sm btn-outline-success" title="View">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-sm btn-outline-success btn-whatsapp" 
+                                                    onclick="shareToWhatsApp('{{ sale.id }}', '{{ sale.med_name }}', '{{ sale.total_price }}')" title="WhatsApp Share">
+                                                <i class="bi bi-whatsapp"></i>
+                                            </button>
+                                            <a href="{{ url_for('view_invoice', id=sale.id) }}" target="_blank" class="btn btn-sm btn-success" title="Print">
+                                                <i class="bi bi-printer"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-5 text-muted">
+                                        <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                        No sales processed yet today.
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm p-4" style="border-radius: 20px;">
+            <div class="d-flex align-items-center">
+                <div class="p-3 bg-light rounded-circle me-3">
+                    <i class="bi bi-shield-check text-success fs-4"></i>
+                </div>
+                <div>
+                    <h6 class="fw-bold mb-0">System Integrity: Normal</h6>
+                    <p class="text-muted small mb-0">Database: SQLite | Last synced: <span class="fw-bold">Today</span></p>
+                </div>
+            </div>
+        </div>
+    </div> 
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+    function shareToWhatsApp(id, medicine, total) {
+        const phone = prompt("Enter Customer Phone (e.g. 255712345678):");
+        if (phone) {
+            // Remove any spaces or plus signs from number
+            const cleanPhone = phone.replace(/\D/g, '');
+            
+            // Format the Receipt Message
+            const message = `*PHARMACY RECEIPT*%0A` +
+                            `--------------------------%0A` +
+                            `*Invoice ID:* #${id}%0A` +
+                            `*Medicine:* ${medicine}%0A` +
+                            `*Total Amount:* ${total} TSH%0A` +
+                            `--------------------------%0A` +
+                            `Thank you for choosing our pharmacy!`;
+
+            const whatsappUrl = `https://wa.me/${cleanPhone}?text=${message}`;
+            window.open(whatsappUrl, '_blank');
+        }
+    }
+    </script>
+</body>
+</html>
